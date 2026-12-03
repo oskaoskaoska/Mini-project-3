@@ -16,7 +16,7 @@ data class User(val username : String , val password : String , val role : Strin
 
 object UserRepository {
     private fun readUsers() : List<User> {
-        return File(USER_PATH).readLines().map { line : String -> User.fromCSVRaw(line) }
+        return File(USER_PATH).readLines().drop(1).map { line : String -> User.fromCSVRaw(line) }
     }
     
     fun getRole(username : String) : String? {
@@ -29,4 +29,4 @@ object UserRepository {
         return users.find { it.username == username }?.password == password
     }
     
-} 
+}

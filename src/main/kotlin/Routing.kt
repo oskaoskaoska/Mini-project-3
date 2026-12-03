@@ -24,11 +24,13 @@ fun Application.configureRouting() {
             val password = params["password"]
             
             if (username.isNullOrBlank() || password.isNullOrBlank()) {
-                call.respond(HttpStatusCode.BadRequest, "Missing credentials")
+                call.respond(HttpStatusCode.BadRequest, PebbleContent("login.html", mapOf("error" to "Please enter a username and password")))
+                return@post
             }
 
-            if (!UserRepository.checkPassword(username!! , password!!)) {
-                call.respond(HttpStatusCode.Unauthorized , "Incorrect Username or Password")
+            if (!UserRepository.checkPassword(username, password)) {
+                call.respond(HttpStatusCode.Unauthorized, PebbleContent("login.html", mapOf("error" to "Wrong username or password")))
+                return@post
             }
 
             call.response.cookies.append(
@@ -40,6 +42,10 @@ fun Application.configureRouting() {
                 )
             )
             call.respondRedirect("/timetable")
+        }
+        get("/logout") {
+            call.response.cookies.append(Cookie(name = "username", value = "", path = "/", maxAge = 0))
+            call.respondRedirect("/login")
         }
         get("/timetable") {
             val username = call.request.cookies["username"]
@@ -53,4 +59,3 @@ fun Application.configureRouting() {
             call.respond(PebbleContent("timetable.html" , mapOf("entries" to entries)))
         }
     }}
-        
