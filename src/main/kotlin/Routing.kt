@@ -13,7 +13,7 @@ import com.example.com.TimetableRepository
 fun Application.configureRouting() {
     routing {
         get("/") {
-            call.respond(PebbleContent("index.html" , mapOf("name" to "Alex")))
+            call.respond(PebbleContent("index.html" , emptyMap()))
         }
         get("/login") {
             call.respond(PebbleContent("login.html" , emptyMap()))
@@ -55,6 +55,7 @@ fun Application.configureRouting() {
             }
             
             val entries = TimetableRepository.getTimeTableEntriesForUser(username!!)
+            println(mapOf("entries" to entries))
             val nextClass = getNextClass(username) 
             call.respond(PebbleContent("timetable.html" , mapOf("entries" to entries , "nextClass" to nextClass)))
         }
