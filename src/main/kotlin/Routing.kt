@@ -8,6 +8,7 @@ import io.ktor.server.routing.*
 import io.ktor.server.request.*
 import io.ktor.http.*
 import com.example.com.UserRepository
+import com.example.com.TimetableRepository
 
 fun Application.configureRouting() {
     routing {
@@ -23,11 +24,13 @@ fun Application.configureRouting() {
             val password = params["password"]
             
             if (username.isNullOrBlank() || password.isNullOrBlank()) {
-                call.respond(HttpStatusCode.BadRequest, "Missing credentials")
+                call.respond(HttpStatusCode.BadRequest, PebbleContent("login.html", mapOf("error" to "Please enter a username and password")))
+                return@post
             }
 
-            if (!UserRepository.checkPassword(username!! , password!!)) {
-                call.respond(HttpStatusCode.Unauthorized , "Incorrect Username or Password")
+            if (!UserRepository.checkPassword(username, password)) {
+                call.respond(HttpStatusCode.Unauthorized, PebbleContent("login.html", mapOf("error" to "Wrong username or password")))
+                return@post
             }
 
             call.response.cookies.append(
@@ -40,8 +43,19 @@ fun Application.configureRouting() {
             )
             call.respondRedirect("/timetable")
         }
+        get("/logout") {
+            call.response.cookies.append(Cookie(name = "username", value = "", path = "/", maxAge = 0))
+            call.respondRedirect("/login")
+        }
         get("/timetable") {
-            call.respond(PebbleContent("timetable.html" , emptyMap()))
+            val username = call.request.cookies["username"]
+
+            if (username.isNullOrBlank()) {
+                call.respondRedirect("/login")
+            }
+
+            
+            val entries = TimetableRepository.getTimeTableEntriesForUser(username!!)
+            call.respond(PebbleContent("timetable.html" , mapOf("entries" to entries)))
         }
     }}
-        
