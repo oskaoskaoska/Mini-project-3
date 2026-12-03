@@ -53,9 +53,9 @@ fun Application.configureRouting() {
             if (username.isNullOrBlank()) {
                 call.respondRedirect("/login")
             }
-
             
             val entries = TimetableRepository.getTimeTableEntriesForUser(username!!)
-            call.respond(PebbleContent("timetable.html" , mapOf("entries" to entries)))
+            val nextClass = getNextClass(username) 
+            call.respond(PebbleContent("timetable.html" , mapOf("entries" to entries , "nextClass" to nextClass)))
         }
     }}
