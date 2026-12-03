@@ -19,7 +19,7 @@ object TimetableRepository {
         return File(TIMETABLE_ENTRIES_PATH).readLines().map { line : String -> TimetableEntry.fromCSVRaw(line) }.sortedBy { it.start_time}
     }
     
-    fun getTimeTableEntriesForUser(username : String , weekday : Int) : List<TimetableEntry> {
+    fun getTimeTableEntriesForUser(username : String) : List<TimetableEntry> {
         val timetableEntries = readTimetableEntries()
         return timetableEntries.filter { it.username == username }
     }
