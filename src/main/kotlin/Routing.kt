@@ -8,6 +8,7 @@ import io.ktor.server.routing.*
 import io.ktor.server.request.*
 import io.ktor.http.*
 import com.example.com.UserRepository
+import com.example.com.TimetableRepository
 
 fun Application.configureRouting() {
     routing {
@@ -41,7 +42,15 @@ fun Application.configureRouting() {
             call.respondRedirect("/timetable")
         }
         get("/timetable") {
-            call.respond(PebbleContent("timetable.html" , emptyMap()))
+            val username = call.request.cookies["username"]
+
+            if (username.isNullOrBlank()) {
+                call.respondRedirect("/login")
+            }
+
+            
+            val entries = TimetableRepository.getTimeTableEntriesForUser(username!!)
+            call.respond(PebbleContent("timetable.html" , mapOf("entries" to entries)))
         }
     }}
         
