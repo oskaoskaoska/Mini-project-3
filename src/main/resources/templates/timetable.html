@@ -1,13 +1,23 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
 </head>
+
 <body>
     {{username}}
 
+    <ul>
+        {% for entry in entries %}
+        <h3>{{ entry.module }} starts at  {{ entry.start_time }} and lasts for {{ entry.duration }} minutes</h3>
+        {% else %}
+        <p> There are no entries </p>
+        {% endfor %}
+    </ul>
     {{nextClass}}
 </body>
+
 </html>
