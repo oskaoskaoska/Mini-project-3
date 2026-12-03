@@ -1,3 +1,3 @@
-user,module,weekday,start_time,duration
+username,module,weekday,start_time,duration
 alice,COMP101,0,0900,60
 alice,COMP102,2,1400,120

@@ -16,11 +16,11 @@ data class TimetableEntry(val username : String , val module : String , val week
 
 object TimetableRepository {
     private fun readTimetableEntries() : List<TimetableEntry> {
-        return File(TIMETABLE_ENTRIES_PATH).readLines().map { line : String -> TimetableEntry.fromCSVRaw(line) }
+        return File(TIMETABLE_ENTRIES_PATH).readLines().map { line : String -> TimetableEntry.fromCSVRaw(line) }.sortedBy { it.start_time}
     }
     
-    fun getTimeTableEntriesForDay(username : String , weekday : Int) : List<TimetableEntry> {
+    fun getTimeTableEntriesForUser(username : String , weekday : Int) : List<TimetableEntry> {
         val timetableEntries = readTimetableEntries()
-        return timetableEntries.filter { it.username == username && it.weekday == weekday }
+        return timetableEntries.filter { it.username == username }
     }
 } 

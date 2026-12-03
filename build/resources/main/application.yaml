@@ -3,4 +3,5 @@ ktor:
     port: 8080
   application:
     modules:
+      - com.example.com.TemplatingKt.configureTemplating
       - com.example.com.RoutingKt.configureRouting
