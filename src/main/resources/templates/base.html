@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{% block title %}UOL Student App{% endblock %}</title>
+        <style>
+            :root {
+                --bg: #ffffff;
+                --surface: #f4f4f4;
+                --text: #333333;
+                --border: #1f2929;
+                --active-bg: #333333;
+                --active-fg: #ffffff;
+                --error-bg: #ffcccc;
+                --error-border: #ff0000;
+                --error-fg: #ff0000;
+            }
+            
+            body {
+                margin: 0;
+                font-family: system-ui, -apple-system, sans-serif;
+                font-size: 1rem;
+                line-height: 1.5;
+                background: var(--bg);
+                color: var(--text);
+            }
+
+            .top-nav {
+                display: flex;
+                gap: 1rem;
+                padding: 0.5rem 1rem;
+                background: var(--surface);
+                border-bottom: 2px solid var(--border);
+            }
+
+            .nav-link {
+                padding: 0.5rem 1rem;
+                border: 2px solid var(--border);
+                border-radius: 6px;
+                text-decoration: none;
+                color: var(--text);
+                background: var(--bg);
+                font-weight: 600;
+            }
+            .nav-link.active {
+                background: var(--active-bg);
+                color: var(--active-fg);
+            }
+            .container {
+                max-width: 800px;
+                margin: 1.5rem auto;
+                padding: 0 1rem;
+            }
+            .error-banner {
+                padding: 1rem;
+                margin-bottom: 1rem;
+                background: var(--error-bg);
+                border: 2px solid var(--error-border);
+                border-radius: 6px;
+                color: var(--error-fg);
+                font-weight: 600;
+            }
+            .card {
+                border: 2px solid var(--border);
+                border-radius: 8px;
+                padding: 1rem;
+                margin-bottom: 1rem;
+                background: var(--surface);
+            }
+        </style>
+    </head>
+    <body>
+        <nav class="top-nav" aria-label="Main Navigation">
+            <!-- Home nav link -->
+            <a href="/"
+                class="nav-link {% if activeTab == 'home' %}active{% endif %}"
+                {% if activeTab == 'home' %}aria-current="page"{% endif %}>Home</a>
+            <!-- Timetable nav link -->
+            <a href="/timetable" class="nav-link {% if activeTab == 'timetable' %}active{% endif %}"
+                {% if activeTab == 'timetable' %}aria-current="page"{% endif %}>Timetable</a>
+            <!-- Alerts nav link -->
+            <a href="/alerts" class="nav-link {% if activeTab == 'alerts' %}active{% endif %}"
+                {% if activeTab == 'alerts' %}aria-current="page"{% endif %}>Alerts</a>
+        </nav>
+        
+        <main class="container">
+            {% if errorMessage is not empty %}
+                <div class="error-banner" role="alert">
+                    {{ errorMessage }}
+                </div>
+            {% endif %}
+            {% block content %}
+            {% endblock %}
+        </main>
+    </body>
+</html>
