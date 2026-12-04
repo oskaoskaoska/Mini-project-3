@@ -71,22 +71,15 @@
         </style>
     </head>
     <body>
-        <nav class="top-nav" aria-label="Main Navigation">
-            <!-- Home nav link -->
-            <a href="/"
-                class="nav-link {% if activeTab == 'home' %}active{% endif %}"
-                {% if activeTab == 'home' %}aria-current="page"{% endif %}>Home</a>
-            <!-- Timetable nav link -->
-            <a href="/timetable" class="nav-link {% if activeTab == 'timetable' %}active{% endif %}"
-                {% if activeTab == 'timetable' %}aria-current="page"{% endif %}>Timetable</a>
-            <!-- Alerts nav link -->
-            <a href="/alerts" class="nav-link {% if activeTab == 'alerts' %}active{% endif %}"
-                {% if activeTab == 'alerts' %}aria-current="page"{% endif %}>Alerts</a>
+        <nav class="top-nav">
+            <a href="/" class="nav-link {% if activeTab == 'home' %}active{% endif %}">Home</a>
+            <a href="/timetable" class="nav-link {% if activeTab == 'timetable' %}active{% endif %}">Timetable</a>
+            <a href="/alerts" class="nav-link {% if activeTab == 'alerts' %}active{% endif %}">Alerts</a>
         </nav>
         
         <main class="container">
             {% if errorMessage is not empty %}
-                <div class="error-banner" role="alert">
+                <div class="error-banner">
                     {{ errorMessage }}
                 </div>
             {% endif %}
