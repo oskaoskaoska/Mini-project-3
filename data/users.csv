@@ -1,3 +1,5 @@
 username,password,role
 alice,test123,undergrad
 bob,test456,lecturer
+carol,test789,postgrad
+dave,test000,support
