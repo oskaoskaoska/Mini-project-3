@@ -13,7 +13,14 @@ import com.example.com.TimetableRepository
 fun Application.configureRouting() {
     routing {
         get("/") {
-            call.respond(PebbleContent("index.html" , emptyMap()))
+            val username = call.request.cookies["username"]
+            val displayname = if (username.isNullOrBlank()) "" else username
+            val nextClass = if (username.isNullOrBlank()) {
+                "Sign in to view upcoming classes."
+            } else {
+                getNextClass(username)
+            }
+            call.respond(PebbleContent("index.html" , mapOf("activeTab" to "home", "name" to displayname, "nextClass" to nextClass, "errorMessage" to null)))
         }
         get("/login") {
             call.respond(PebbleContent("login.html" , emptyMap()))
@@ -57,6 +64,6 @@ fun Application.configureRouting() {
             val entries = TimetableRepository.getTimeTableEntriesForUser(username!!)
             println(mapOf("entries" to entries))
             val nextClass = getNextClass(username) 
-            call.respond(PebbleContent("timetable.html" , mapOf("entries" to entries , "nextClass" to nextClass)))
+            call.respond(PebbleContent("timetable.html" , mapOf("entries" to entries , "nextClass" to nextClass, "activeTab" to "timetable")))
         }
     }}

@@ -1,11 +1,16 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    <p> Home Page welcome {{name}}!</p>
-</body>
-</html>
+{% extends "base.html" %}
+
+{% block title %}Home - UOL{% endblock %}
+
+{% block content %}
+    <h1>Home Page - Welcome{% if name is not empty %} back, {{name}}{% endif %}!</h1>
+
+    <section class="card">
+        <h2>Next Class</h2>
+        {% if name is not empty %}
+            <p>{{ nextClass }}</p>
+        {% else %}
+            <p><a href="/login">Sign in</a> to view upcoming classes.</p>
+        {% endif %}
+    </section>
+{% endblock %}
