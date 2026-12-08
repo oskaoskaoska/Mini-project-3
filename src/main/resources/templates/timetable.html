@@ -1,14 +1,18 @@
 {% extends "base.html" %}
 
 {% block content %}
-    {{username}}
+<ul>
+  {% for day_entries in entries %}
+  {% set days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] %}
+  <h2> {{ days[loop.index] }} </h2>
 
-    <ul>
-        {% for entry in entries %}
-        <h3>{{ entry.module }} starts at  {{ entry.start_time }} and lasts for {{ entry.duration }} minutes</h3>
-        {% else %}
-        <p> There are no entries </p>
-        {% endfor %}
-    </ul>
-    {{nextClass}}
+  {% for entry in day_entries %}
+  <p>{{ entry.module }} starts at {{ ((entry.start_time - entry.start_time % 60) / 60) | numberformat("00") }}:{{
+    (entry.start_time % 60) |
+    numberformat("00") }} and lasts for {{ entry.duration }} minutes</p>
+  {% else %}
+  <p> No lessons on this day </p>
+  {% endfor %}
+  {% endfor %}
+</ul>
 {% endblock %}

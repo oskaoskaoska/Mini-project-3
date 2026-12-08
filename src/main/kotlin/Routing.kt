@@ -78,23 +78,17 @@ fun Application.configureRouting() {
                 call.respondRedirect("/login")
             }
 
-            val class_entries = TimetableRepository.getTimeTableEntriesForUser(username!!)
+            val lessonEntries = TimetableRepository.getTimeTableEntriesForUser(username!!)
+            val entries = Array(7) { day -> lessonEntries.filter {it.weekday == day}}
 
+            for (i in 0..6) {
+                entries[i] = lessonEntries.filter { it.weekday == i}
+            }
             /*
             Format entries so the gaps are filled with entries that have no module so frontend knows
             that it is a free time
             */
 
-            val entries = mutableListOf<TimetableEntry>()
-            var pointer = 0
-            for (entry in class_entries) {
-                if (entry.start_time < pointer) {
-                    entries.add(TimetableEntry("" , "free" , 0 , 1 , 1))    
-                }
-                entries.add(entry)
-                pointer = entry.start_time + (entry.duration / 60)
-            }
-            
             val nextClass = getNextClass(username)
             call.respond(
                 PebbleContent(

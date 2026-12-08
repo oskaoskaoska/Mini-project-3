@@ -11,12 +11,15 @@ import java.time.format.DateTimeFormatter
 
 const val TIMETABLE_ENTRIES_PATH = "./data/timetable_entries.csv"
 
+fun Int.hhmmToMinutes() = (this / 100) * 60 + this % 100
+fun Int.minutesToHhmm() = (this / 60) * 100 + this % 60
+ 
 data class TimetableEntry(
     val username: String,
     val module: String,
-    val weekday: Int,
-    val start_time: Int,
-    val duration: Int
+    val weekday: Int, // Weekday as Int starting from monday = 0
+    val start_time: Int, // Start time in minutes since midnight
+    val duration: Int // Duration in minutes
 ) {
 
     companion object {
@@ -26,7 +29,7 @@ data class TimetableEntry(
                 parts[0].trim(),
                 parts[1].trim(),
                 parts[2].trim().toInt(),
-                parts[3].trim().toInt(),
+                parts[3].trim().toInt().hhmmToMinutes(),
                 parts[4].trim().toInt()
             )
         }
@@ -43,18 +46,14 @@ object TimetableRepository {
         val timetableEntries = readTimetableEntries()
         return timetableEntries.filter { it.username == username }
     }
+
+    fun getTimeTableEntriesForUserOnDay(username : String , day : Int) : List<TimetableEntry> {
+        val entries = this.getTimeTableEntriesForUser(username)
+        return entries.filter { it.weekday == day }
+    }
 }
 
-fun formatMilitaryInt(hhmm: Int): String {
-    val time = LocalTime.parse(String.format("%04d", hhmm), DateTimeFormatter.ofPattern("HHmm"))
-    return time.format(DateTimeFormatter.ofPattern("HH:mm"))
-}
-
-fun formatDurationInt(duration: Int): String {
-    val hours: Int = duration / 60
-    val minutes: Int = duration - (hours * 60)
-    return "${hours}hrs ${if (minutes == 0) "" else "and ${minutes}min"}"
-}
+fun formatTimeFromMinutes(min : Int) = "%02d:%02d".format(min/60 , min % 60)
 
 fun getNextClass(username: String): String {
     val classes = TimetableRepository.getTimeTableEntriesForUser(username).listIterator()
@@ -70,9 +69,9 @@ fun getNextClass(username: String): String {
             continue
         }
 
-        return "Next class at ${formatMilitaryInt(next.start_time)} on ${
+        return "Next class at ${formatTimeFromMinutes(next.start_time)} on ${
             DayOfWeek.of(next.weekday + 1).getDisplayName(TextStyle.FULL, Locale.getDefault())
-        } for ${formatDurationInt(next.duration)}"
+        } for ${next.duration} minutes"
     }
 
     return "No upcoming classes"
