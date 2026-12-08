@@ -9,6 +9,7 @@ import io.ktor.server.request.*
 import io.ktor.http.*
 import com.example.com.UserRepository
 import com.example.com.TimetableRepository
+import com.example.com.TimetableEntry
 
 fun Application.configureRouting() {
     routing {
@@ -20,23 +21,39 @@ fun Application.configureRouting() {
             } else {
                 getNextClass(username)
             }
-            call.respond(PebbleContent("index.html" , mapOf("activeTab" to "home", "name" to displayname, "nextClass" to nextClass, "errorMessage" to null)))
+            call.respond(
+                PebbleContent(
+                    "index.html",
+                    mapOf(
+                        "activeTab" to "home",
+                        "name" to displayname,
+                        "nextClass" to nextClass,
+                        "errorMessage" to ""
+                    )
+                )
+            )
         }
         get("/login") {
-            call.respond(PebbleContent("login.html" , emptyMap()))
+            call.respond(PebbleContent("login.html", emptyMap()))
         }
         post("/api/login") {
             val params = call.receiveParameters()
             val username = params["username"]
             val password = params["password"]
-            
+
             if (username.isNullOrBlank() || password.isNullOrBlank()) {
-                call.respond(HttpStatusCode.BadRequest, PebbleContent("login.html", mapOf("error" to "Please enter a username and password")))
+                call.respond(
+                    HttpStatusCode.BadRequest,
+                    PebbleContent("login.html", mapOf("error" to "Please enter a username and password"))
+                )
                 return@post
             }
 
             if (!UserRepository.checkPassword(username, password)) {
-                call.respond(HttpStatusCode.Unauthorized, PebbleContent("login.html", mapOf("error" to "Wrong username or password")))
+                call.respond(
+                    HttpStatusCode.Unauthorized,
+                    PebbleContent("login.html", mapOf("error" to "Wrong username or password"))
+                )
                 return@post
             }
 
@@ -60,10 +77,25 @@ fun Application.configureRouting() {
             if (username.isNullOrBlank()) {
                 call.respondRedirect("/login")
             }
-            
-            val entries = TimetableRepository.getTimeTableEntriesForUser(username!!)
-            println(mapOf("entries" to entries))
-            val nextClass = getNextClass(username) 
-            call.respond(PebbleContent("timetable.html" , mapOf("entries" to entries , "nextClass" to nextClass, "activeTab" to "timetable")))
+
+            val lessonEntries = TimetableRepository.getTimeTableEntriesForUser(username!!)
+            val entries = Array(7) { day -> lessonEntries.filter {it.weekday == day}}
+
+            for (i in 0..6) {
+                entries[i] = lessonEntries.filter { it.weekday == i}
+            }
+            /*
+            Format entries so the gaps are filled with entries that have no module so frontend knows
+            that it is a free time
+            */
+
+            val nextClass = getNextClass(username)
+            call.respond(
+                PebbleContent(
+                    "timetable.html",
+                    mapOf("entries" to entries, "nextClass" to nextClass, "activeTab" to "timetable")
+                )
+            )
         }
-    }}
+    }
+}
